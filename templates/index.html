@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,75 +9,57 @@
     <style>
         body {
             font-family: Arial, sans-serif;
-            background-color: #f5f0e6;
-            color: #3e3028;
-            margin: 0;
-            padding: 30px;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+            background-color: #f5f5f5;
+            color: #222;
         }
 
         .container {
-            max-width: 800px;
-            margin: auto;
-            background-color: #fffaf2;
-            padding: 30px;
-            border-radius: 12px;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
         }
 
-        h1, h2 {
-            color: #593d2b;
-        }
-
-        label {
+        input, button {
             display: block;
-            margin-top: 12px;
-        }
-
-        input {
             width: 100%;
-            padding: 10px;
-            margin: 8px 0 15px;
-            border: 1px solid #c8b8a6;
-            border-radius: 5px;
             box-sizing: border-box;
+            margin: 10px 0;
+            padding: 10px;
+            font-size: 16px;
         }
 
         button {
-            background-color: #76513b;
+            background: #333;
             color: white;
-            padding: 10px 18px;
             border: none;
             border-radius: 5px;
             cursor: pointer;
         }
 
         button:hover {
-            background-color: #593d2b;
+            background: #555;
         }
 
         .livro {
-            border-bottom: 1px solid #d8cabb;
-            padding: 12px 0;
-        }
-
-        .pesquisa {
-            margin-bottom: 25px;
-        }
-
-        .limpar, a {
-            color: #76513b;
+            border-top: 1px solid #ddd;
+            padding: 15px 0;
         }
 
         .mensagem {
-            text-align: center;
+            background: #eee;
             padding: 10px;
-            background-color: #eee4d5;
             border-radius: 5px;
-            margin: 15px 0;
         }
 
-        .conta {
-            text-align: right;
-            margin-bottom: 20px;
+        a {
+            color: #333;
+        }
+
+        .navegacao {
+            margin-bottom: 25px;
         }
     </style>
 </head>
@@ -86,6 +68,17 @@
     <div class="container">
 
         <h1>Biblioteca Literária</h1>
+        <p>Cadastre livros, consulte obras e compartilhe suas opiniões.</p>
+
+        <div class="navegacao">
+            {% if session.get("usuario_id") %}
+                <p>Olá, {{ session.get("usuario_nome") }}!</p>
+                <a href="{{ url_for('sair') }}">Sair da conta</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Entrar</a> |
+                <a href="{{ url_for('cadastro') }}">Criar conta</a>
+            {% endif %}
+        </div>
 
         {% with mensagens = get_flashed_messages() %}
             {% for mensagem in mensagens %}
@@ -93,87 +86,63 @@
             {% endfor %}
         {% endwith %}
 
-        <div class="conta">
-            {% if session.get("usuario_id") %}
-                Olá, {{ session.get("usuario_nome") }}!
-                <a href="/sair">Sair da conta</a>
-            {% else %}
-                <a href="/login">Entrar</a> |
-                <a href="/cadastro">Criar conta</a>
-            {% endif %}
-        </div>
-
-        <p>Cadastre, consulte e organize seus livros favoritos.</p>
+        <hr>
 
         <h2>Cadastrar livro</h2>
 
-        <form method="POST" action="/">
-            <label for="titulo">Título do livro:</label>
-            <input
-                type="text"
-                id="titulo"
-                name="titulo"
-                placeholder="Título do livro"
-                required
-            >
+        <form method="POST">
+            <label for="titulo">Título:</label>
+            <input type="text" id="titulo" name="titulo" required>
 
             <label for="autor">Autor:</label>
-            <input
-                type="text"
-                id="autor"
-                name="autor"
-                placeholder="Autor"
-                required
-            >
+            <input type="text" id="autor" name="autor" required>
 
             <label for="genero">Gênero:</label>
-            <input
-                type="text"
-                id="genero"
-                name="genero"
-                placeholder="Gênero literário"
-                required
-            >
+            <input type="text" id="genero" name="genero" required>
 
             <label for="ano">Ano de publicação:</label>
-            <input
-                type="number"
-                id="ano"
-                name="ano"
-                placeholder="Ano de publicação"
-                min="1"
-                required
-            >
+            <input type="number" id="ano" name="ano" required>
 
             <button type="submit">Cadastrar livro</button>
         </form>
 
         <hr>
 
-        <h2>Livros cadastrados</h2>
+        <h2>Pesquisar livros</h2>
 
-        <form method="GET" action="/" class="pesquisa">
-            <label for="busca">Pesquisar por título ou autor:</label>
-
+        <form method="GET">
+            <label for="busca">Digite o título ou o autor:</label>
             <input
                 type="text"
                 id="busca"
                 name="busca"
-                placeholder="Digite o título ou autor"
                 value="{{ busca }}"
+                placeholder="Ex.: Edgar Allan Poe"
             >
 
             <button type="submit">Pesquisar</button>
-            <a href="/" class="limpar">Limpar pesquisa</a>
         </form>
+
+        <hr>
+
+        <h2>Livros cadastrados</h2>
 
         {% if livros %}
             {% for livro in livros %}
                 <div class="livro">
-                    <h3>{{ livro[1] }}</h3>
+                    <h3>
+                        <a href="{{ url_for('detalhe_livro', livro_id=livro[0]) }}">
+                            {{ livro[1] }}
+                        </a>
+                    </h3>
+
                     <p><strong>Autor:</strong> {{ livro[2] }}</p>
                     <p><strong>Gênero:</strong> {{ livro[3] }}</p>
                     <p><strong>Ano:</strong> {{ livro[4] }}</p>
+
+                    <a href="{{ url_for('detalhe_livro', livro_id=livro[0]) }}">
+                        Consultar livro e resenhas
+                    </a>
                 </div>
             {% endfor %}
         {% else %}
@@ -182,4 +151,4 @@
 
     </div>
 </body>
-</html>git add .
+</html>

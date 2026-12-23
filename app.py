@@ -1,5 +1,5 @@
 
-from flask import Flask, render_template, request, redirect, url_for, flash, session
+from flask import Flask, render_template, request, redirect, url_for, flash, session, abort
 from werkzeug.security import generate_password_hash, check_password_hash
 import sqlite3
 import os
@@ -7,13 +7,14 @@ import os
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "chave-local-de-desenvolvimento")
 
-# Localização do banco de dados
 PASTA_BIBLIOTECA = os.path.join(os.path.dirname(__file__), "biblioteca")
 BANCO_DADOS = os.path.join(PASTA_BIBLIOTECA, "biblioteca.db")
 
 
 def conectar_banco():
-    return sqlite3.connect(BANCO_DADOS)
+    conexao = sqlite3.connect(BANCO_DADOS)
+    conexao.execute("PRAGMA foreign_keys = ON")
+    return conexao
 
 
 def criar_tabela():
@@ -41,6 +42,19 @@ def criar_tabela():
         )
     """)
 
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS resenhas (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            usuario_id INTEGER NOT NULL,
+            livro_id INTEGER NOT NULL,
+            texto TEXT NOT NULL,
+            nota INTEGER NOT NULL CHECK(nota BETWEEN 0 AND 10),
+            FOREIGN KEY (usuario_id) REFERENCES usuarios(id),
+            FOREIGN KEY (livro_id) REFERENCES livros(id),
+            UNIQUE (usuario_id, livro_id)
+        )
+    """)
+
     conexao.commit()
     conexao.close()
 
@@ -53,21 +67,22 @@ def inicio():
         genero = request.form.get("genero", "").strip()
         ano = request.form.get("ano", "").strip()
 
-        if titulo and autor and genero and ano.isdigit():
-            conexao = conectar_banco()
-            cursor = conexao.cursor()
+        if not titulo or not autor or not genero or not ano.isdigit():
+            flash("Preencha todos os campos corretamente.")
+            return redirect(url_for("inicio"))
 
-            cursor.execute(
-                """
-                INSERT INTO livros (titulo, autor, genero, ano)
-                VALUES (?, ?, ?, ?)
-                """,
-                (titulo, autor, genero, int(ano))
-            )
+        conexao = conectar_banco()
+        cursor = conexao.cursor()
 
-            conexao.commit()
-            conexao.close()
+        cursor.execute("""
+            INSERT INTO livros (titulo, autor, genero, ano)
+            VALUES (?, ?, ?, ?)
+        """, (titulo, autor, genero, int(ano)))
 
+        conexao.commit()
+        conexao.close()
+
+        flash("Livro cadastrado com sucesso!")
         return redirect(url_for("inicio"))
 
     busca = request.args.get("busca", "").strip()
@@ -76,25 +91,18 @@ def inicio():
     cursor = conexao.cursor()
 
     if busca:
-        cursor.execute(
-            """
+        cursor.execute("""
             SELECT * FROM livros
             WHERE titulo LIKE ? OR autor LIKE ?
             ORDER BY titulo
-            """,
-            (f"%{busca}%", f"%{busca}%")
-        )
+        """, (f"%{busca}%", f"%{busca}%"))
     else:
         cursor.execute("SELECT * FROM livros ORDER BY titulo")
 
     livros = cursor.fetchall()
     conexao.close()
 
-    return render_template(
-        "index.html",
-        livros=livros,
-        busca=busca
-    )
+    return render_template("index.html", livros=livros, busca=busca)
 
 
 @app.route("/cadastro", methods=["GET", "POST"])
@@ -114,13 +122,10 @@ def cadastro():
         cursor = conexao.cursor()
 
         try:
-            cursor.execute(
-                """
+            cursor.execute("""
                 INSERT INTO usuarios (nome, email, senha)
                 VALUES (?, ?, ?)
-                """,
-                (nome, email, senha_protegida)
-            )
+            """, (nome, email, senha_protegida))
 
             conexao.commit()
             flash("Conta criada com sucesso!")
@@ -145,10 +150,11 @@ def login():
         conexao = conectar_banco()
         cursor = conexao.cursor()
 
-        cursor.execute(
-            "SELECT id, nome, senha FROM usuarios WHERE email = ?",
-            (email,)
-        )
+        cursor.execute("""
+            SELECT id, nome, senha
+            FROM usuarios
+            WHERE email = ?
+        """, (email,))
 
         usuario = cursor.fetchone()
         conexao.close()
@@ -172,6 +178,91 @@ def sair():
     session.clear()
     flash("Você saiu da sua conta.")
     return redirect(url_for("inicio"))
+
+
+@app.route("/livro/<int:livro_id>", methods=["GET", "POST"])
+def detalhe_livro(livro_id):
+    conexao = conectar_banco()
+    cursor = conexao.cursor()
+
+    cursor.execute("SELECT * FROM livros WHERE id = ?", (livro_id,))
+    livro = cursor.fetchone()
+
+    if livro is None:
+        conexao.close()
+        abort(404)
+
+    if request.method == "POST":
+        if not session.get("usuario_id"):
+            conexao.close()
+            flash("Entre na sua conta para publicar uma resenha.")
+            return redirect(url_for("login"))
+
+        texto = request.form.get("texto", "").strip()
+        nota = request.form.get("nota", "").strip()
+
+        if not texto or not nota.isdigit() or not 0 <= int(nota) <= 10:
+            conexao.close()
+            flash("Escreva uma resenha e informe uma nota entre 0 e 10.")
+            return redirect(url_for("detalhe_livro", livro_id=livro_id))
+
+        usuario_id = session["usuario_id"]
+        nota = int(nota)
+
+        cursor.execute("""
+            SELECT id FROM resenhas
+            WHERE usuario_id = ? AND livro_id = ?
+        """, (usuario_id, livro_id))
+
+        resenha_existente = cursor.fetchone()
+
+        if resenha_existente:
+            cursor.execute("""
+                UPDATE resenhas
+                SET texto = ?, nota = ?
+                WHERE id = ?
+            """, (texto, nota, resenha_existente[0]))
+
+            flash("Sua resenha foi atualizada com sucesso!")
+        else:
+            cursor.execute("""
+                INSERT INTO resenhas (usuario_id, livro_id, texto, nota)
+                VALUES (?, ?, ?, ?)
+            """, (usuario_id, livro_id, texto, nota))
+
+            flash("Resenha publicada com sucesso!")
+
+        conexao.commit()
+        conexao.close()
+
+        return redirect(url_for("detalhe_livro", livro_id=livro_id))
+
+    cursor.execute("""
+        SELECT usuarios.nome, resenhas.texto, resenhas.nota, resenhas.usuario_id
+        FROM resenhas
+        JOIN usuarios ON usuarios.id = resenhas.usuario_id
+        WHERE resenhas.livro_id = ?
+        ORDER BY resenhas.id DESC
+    """, (livro_id,))
+
+    resenhas = cursor.fetchall()
+
+    cursor.execute("""
+        SELECT AVG(nota)
+        FROM resenhas
+        WHERE livro_id = ?
+    """, (livro_id,))
+
+    media = cursor.fetchone()[0]
+
+    conexao.close()
+
+    return render_template(
+        "resenha.html",
+        livro=livro,
+        resenhas=resenhas,
+        media=media
+    )
 
 
 if __name__ == "__main__":

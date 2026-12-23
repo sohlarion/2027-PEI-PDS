@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ livro[1] }} - Biblioteca Literária</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 850px;
+            margin: 40px auto;
+            padding: 0 20px;
+            background-color: #f5f5f5;
+            color: #222;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        input, textarea, button {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 10px 0;
+            padding: 10px;
+            font-size: 16px;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        button {
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #555;
+        }
+
+        .resenha {
+            border-top: 1px solid #ddd;
+            padding: 15px 0;
+        }
+
+        .mensagem {
+            background: #eee;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        a {
+            color: #333;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <p><a href="{{ url_for('inicio') }}">← Voltar à biblioteca</a></p>
+
+        <h1>{{ livro[1] }}</h1>
+
+        <p><strong>Autor:</strong> {{ livro[2] }}</p>
+        <p><strong>Gênero:</strong> {{ livro[3] }}</p>
+        <p><strong>Ano de publicação:</strong> {{ livro[4] }}</p>
+
+        <hr>
+
+        <h2>Avaliações</h2>
+
+        {% if media is not none %}
+            <p><strong>Média das notas:</strong> {{ "%.1f"|format(media) }}/10</p>
+        {% else %}
+            <p>Este livro ainda não possui avaliações.</p>
+        {% endif %}
+
+        <h2>Resenhas dos leitores</h2>
+
+        {% if resenhas %}
+            {% for resenha in resenhas %}
+                <div class="resenha">
+                    <h3>{{ resenha[0] }}</h3>
+                    <p><strong>Nota:</strong> {{ resenha[2] }}/10</p>
+                    <p>{{ resenha[1] }}</p>
+
+                    {% if session.get("usuario_id") == resenha[3] %}
+                        <p><em>Esta é a sua resenha. Você pode atualizá-la pelo formulário abaixo.</em></p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>Seja o primeiro a avaliar este livro!</p>
+        {% endif %}
+
+        <hr>
+
+        <h2>Escrever uma resenha</h2>
+
+        {% with mensagens = get_flashed_messages() %}
+            {% for mensagem in mensagens %}
+                <p class="mensagem">{{ mensagem }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        {% if session.get("usuario_id") %}
+            <form method="POST">
+                <label for="nota">Sua nota (0 a 10):</label>
+                <input
+                    type="number"
+                    id="nota"
+                    name="nota"
+                    min="0"
+                    max="10"
+                    step="1"
+                    required
+                >
+
+                <label for="texto">Sua resenha:</label>
+                <textarea
+                    id="texto"
+                    name="texto"
+                    placeholder="Escreva sua opinião sobre o livro..."
+                    required
+                ></textarea>
+
+                <button type="submit">Publicar resenha</button>
+            </form>
+        {% else %}
+            <p>Entre na sua conta para publicar uma resenha.</p>
+            <a href="{{ url_for('login') }}">Fazer login</a>
+        {% endif %}
+
+    </div>
+</body>
+</html>
