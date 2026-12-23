@@ -11,3 +11,5 @@ venv/
 
 # Arquivos do editor
 .vscode/
+
+*.db
