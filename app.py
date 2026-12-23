@@ -47,7 +47,10 @@ def inicio():
             cursor = conexao.cursor()
 
             cursor.execute(
-                "INSERT INTO livros (titulo, autor, genero, ano) VALUES (?, ?, ?, ?)",
+                """
+                INSERT INTO livros (titulo, autor, genero, ano)
+                VALUES (?, ?, ?, ?)
+                """,
                 (titulo, autor, genero, int(ano))
             )
 
@@ -56,15 +59,34 @@ def inicio():
 
         return redirect(url_for("inicio"))
 
+    # Recebe o texto digitado na pesquisa
+    busca = request.args.get("busca", "").strip()
+
     conexao = conectar_banco()
     cursor = conexao.cursor()
 
-    cursor.execute("SELECT * FROM livros ORDER BY titulo")
-    livros = cursor.fetchall()
+    if busca:
+        # Pesquisa pelo título ou pelo autor
+        cursor.execute(
+            """
+            SELECT * FROM livros
+            WHERE titulo LIKE ? OR autor LIKE ?
+            ORDER BY titulo
+            """,
+            (f"%{busca}%", f"%{busca}%")
+        )
+    else:
+        # Mostra todos os livros quando não há pesquisa
+        cursor.execute("SELECT * FROM livros ORDER BY titulo")
 
+    livros = cursor.fetchall()
     conexao.close()
 
-    return render_template("index.html", livros=livros)
+    return render_template(
+        "index.html",
+        livros=livros,
+        busca=busca
+    )
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,88 +9,131 @@
     <style>
         body {
             font-family: Arial, sans-serif;
-            background-color: #f4f1ed;
-            color: #333;
+            background-color: #f5f0e6;
+            color: #3e3028;
             margin: 0;
             padding: 30px;
         }
 
-        main {
+        .container {
             max-width: 800px;
             margin: auto;
+            background-color: #fffaf2;
+            padding: 30px;
+            border-radius: 12px;
         }
 
         h1, h2 {
-            color: #49372d;
+            color: #593d2b;
         }
 
-        form {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 30px;
-        }
-
-        input, button {
-            display: block;
+        input {
             width: 100%;
+            padding: 10px;
+            margin: 8px 0 15px;
+            border: 1px solid #c8b8a6;
+            border-radius: 5px;
             box-sizing: border-box;
-            padding: 12px;
-            margin: 10px 0;
         }
 
         button {
-            background-color: #49372d;
+            background-color: #76513b;
             color: white;
+            padding: 10px 18px;
             border: none;
+            border-radius: 5px;
             cursor: pointer;
         }
 
+        button:hover {
+            background-color: #593d2b;
+        }
+
         .livro {
-            background: white;
-            padding: 15px;
-            margin-bottom: 12px;
-            border-radius: 8px;
+            border-bottom: 1px solid #d8cabb;
+            padding: 12px 0;
+        }
+
+        .pesquisa {
+            margin-bottom: 25px;
+        }
+
+        .limpar {
+            color: #76513b;
+            margin-left: 10px;
         }
     </style>
 </head>
 
 <body>
-    <main>
+    <div class="container">
+
         <h1>Biblioteca Literária</h1>
-        <p>Cadastre e organize seus livros favoritos.</p>
+        <p>Cadastre, consulte e organize seus livros favoritos.</p>
 
         <h2>Cadastrar livro</h2>
 
-        <form method="POST">
-            <input type="text" name="titulo"
-                   placeholder="Título do livro" required>
+        <form method="POST" action="/">
+            <input
+                type="text"
+                name="titulo"
+                placeholder="Título do livro"
+                required
+            >
 
-            <input type="text" name="autor"
-                   placeholder="Autor" required>
+            <input
+                type="text"
+                name="autor"
+                placeholder="Autor"
+                required
+            >
 
-            <input type="text" name="genero"
-                   placeholder="Gênero literário" required>
+            <input
+                type="text"
+                name="genero"
+                placeholder="Gênero literário"
+                required
+            >
 
-            <input type="number" name="ano"
-                   placeholder="Ano de publicação"
-                   min="1" required>
+            <input
+                type="number"
+                name="ano"
+                placeholder="Ano de publicação"
+                min="1"
+                required
+            >
 
             <button type="submit">Cadastrar livro</button>
         </form>
 
+        <hr>
+
         <h2>Livros cadastrados</h2>
 
-        {% for livro in livros %}
-            <div class="livro">
-                <h3>{{ livro[1] }}</h3>
-                <p><strong>Autor:</strong> {{ livro[2] }}</p>
-                <p><strong>Gênero:</strong> {{ livro[3] }}</p>
-                <p><strong>Ano:</strong> {{ livro[4] }}</p>
-            </div>
+        <form method="GET" action="/" class="pesquisa">
+            <input
+                type="text"
+                name="busca"
+                placeholder="Pesquisar por título ou autor"
+            >
+
+            <button type="submit">Pesquisar</button>
+            <a href="/" class="limpar">Limpar pesquisa</a>
+        </form>
+
+        {% if livros %}
+            {% for livro in livros %}
+                <div class="livro">
+                    <h3>{{ livro[1] }}</h3>
+                    <p><strong>Autor:</strong> {{ livro[2] }}</p>
+                    <p><strong>Gênero:</strong> {{ livro[3] }}</p>
+                    <p><strong>Ano:</strong> {{ livro[4] }}</p>
+                </div>
+            {% endfor %}
         {% else %}
-            <p>Nenhum livro cadastrado ainda.</p>
-        {% endfor %}
-    </main>
+            <p>Nenhum livro encontrado.</p>
+        {% endif %}
+
+    </div>
 </body>
 </html>
