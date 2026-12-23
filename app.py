@@ -238,7 +238,8 @@ def detalhe_livro(livro_id):
         return redirect(url_for("detalhe_livro", livro_id=livro_id))
 
     cursor.execute("""
-        SELECT usuarios.nome, resenhas.texto, resenhas.nota, resenhas.usuario_id
+        SELECT usuarios.nome, resenhas.texto, resenhas.nota,
+               resenhas.usuario_id, resenhas.id
         FROM resenhas
         JOIN usuarios ON usuarios.id = resenhas.usuario_id
         WHERE resenhas.livro_id = ?
@@ -263,6 +264,42 @@ def detalhe_livro(livro_id):
         resenhas=resenhas,
         media=media
     )
+
+
+@app.route("/excluir-resenha/<int:resenha_id>", methods=["POST"])
+def excluir_resenha(resenha_id):
+    if not session.get("usuario_id"):
+        flash("Entre na sua conta para excluir uma resenha.")
+        return redirect(url_for("login"))
+
+    conexao = conectar_banco()
+    cursor = conexao.cursor()
+
+    cursor.execute("""
+        SELECT livro_id
+        FROM resenhas
+        WHERE id = ? AND usuario_id = ?
+    """, (resenha_id, session["usuario_id"]))
+
+    resenha = cursor.fetchone()
+
+    if resenha is None:
+        conexao.close()
+        flash("Resenha não encontrada ou você não tem permissão para excluí-la.")
+        return redirect(url_for("inicio"))
+
+    livro_id = resenha[0]
+
+    cursor.execute("""
+        DELETE FROM resenhas
+        WHERE id = ? AND usuario_id = ?
+    """, (resenha_id, session["usuario_id"]))
+
+    conexao.commit()
+    conexao.close()
+
+    flash("Sua resenha foi excluída com sucesso!")
+    return redirect(url_for("detalhe_livro", livro_id=livro_id))
 
 
 if __name__ == "__main__":

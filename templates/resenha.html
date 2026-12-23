@@ -48,6 +48,14 @@
             background: #555;
         }
 
+        .botao-excluir {
+            background: #a52a2a;
+        }
+
+        .botao-excluir:hover {
+            background: #7d2020;
+        }
+
         .resenha {
             border-top: 1px solid #ddd;
             padding: 15px 0;
@@ -96,7 +104,17 @@
                     <p>{{ resenha[1] }}</p>
 
                     {% if session.get("usuario_id") == resenha[3] %}
-                        <p><em>Esta é a sua resenha. Você pode atualizá-la pelo formulário abaixo.</em></p>
+                        <p><em>Esta é a sua resenha.</em></p>
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('excluir_resenha', resenha_id=resenha[4]) }}"
+                            onsubmit="return confirm('Tem certeza de que deseja excluir sua resenha?');"
+                        >
+                            <button type="submit" class="botao-excluir">
+                                Excluir minha resenha
+                            </button>
+                        </form>
                     {% endif %}
                 </div>
             {% endfor %}
@@ -135,7 +153,7 @@
                     required
                 ></textarea>
 
-                <button type="submit">Publicar resenha</button>
+                <button type="submit">Publicar ou atualizar resenha</button>
             </form>
         {% else %}
             <p>Entre na sua conta para publicar uma resenha.</p>
