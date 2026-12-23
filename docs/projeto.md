@@ -317,8 +317,6 @@ Os testes demonstraram que as principais funcionalidades implementadas estão op
 
 A Biblioteca Literária apresenta uma interface simples, com organização visual voltada à utilização em computadores. A disposição dos elementos busca facilitar a navegação e a compreensão das funcionalidades disponíveis.
 
-Como melhorias futuras, poderão ser implementados recursos adicionais, como ajustes de contraste e maior compatibilidade com leitores de tela.
-
 ### 6.2 Proteção de Dados e LGPD
 
 O sistema solicita apenas as informações necessárias para a criação e utilização das contas, como nome de usuário, e-mail e senha.
