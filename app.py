@@ -1,9 +1,11 @@
 
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, flash
+from werkzeug.security import generate_password_hash
 import sqlite3
 import os
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY", "chave-local-de-desenvolvimento")
 
 # Localização do banco de dados
 PASTA_BIBLIOTECA = os.path.join(os.path.dirname(__file__), "biblioteca")
@@ -27,6 +29,15 @@ def criar_tabela():
             autor TEXT NOT NULL,
             genero TEXT NOT NULL,
             ano INTEGER NOT NULL
+        )
+    """)
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS usuarios (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nome TEXT NOT NULL UNIQUE,
+            email TEXT NOT NULL UNIQUE,
+            senha TEXT NOT NULL
         )
     """)
 
@@ -59,14 +70,12 @@ def inicio():
 
         return redirect(url_for("inicio"))
 
-    # Recebe o texto digitado na pesquisa
     busca = request.args.get("busca", "").strip()
 
     conexao = conectar_banco()
     cursor = conexao.cursor()
 
     if busca:
-        # Pesquisa pelo título ou pelo autor
         cursor.execute(
             """
             SELECT * FROM livros
@@ -76,17 +85,51 @@ def inicio():
             (f"%{busca}%", f"%{busca}%")
         )
     else:
-        # Mostra todos os livros quando não há pesquisa
         cursor.execute("SELECT * FROM livros ORDER BY titulo")
 
     livros = cursor.fetchall()
     conexao.close()
 
-    return render_template(
-        "index.html",
-        livros=livros,
-        busca=busca
-    )
+    return render_template("index.html", livros=livros, busca=busca)
+
+
+@app.route("/cadastro", methods=["GET", "POST"])
+def cadastro():
+    if request.method == "POST":
+        nome = request.form.get("nome", "").strip()
+        email = request.form.get("email", "").strip()
+        senha = request.form.get("senha", "")
+
+        if len(nome) < 3 or len(senha) < 8 or not email:
+            flash("Preencha os campos corretamente.")
+            return redirect(url_for("cadastro"))
+
+        senha_protegida = generate_password_hash(senha)
+
+        conexao = conectar_banco()
+        cursor = conexao.cursor()
+
+        try:
+            cursor.execute(
+                """
+                INSERT INTO usuarios (nome, email, senha)
+                VALUES (?, ?, ?)
+                """,
+                (nome, email, senha_protegida)
+            )
+
+            conexao.commit()
+            flash("Conta criada com sucesso!")
+
+        except sqlite3.IntegrityError:
+            flash("Esse nome de usuário ou e-mail já está cadastrado.")
+
+        finally:
+            conexao.close()
+
+        return redirect(url_for("cadastro"))
+
+    return render_template("cadastro.html")
 
 
 if __name__ == "__main__":

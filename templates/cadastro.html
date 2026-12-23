@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Criar conta - Biblioteca Literária</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f0e6;
+            color: #3e3028;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 450px;
+            margin: 50px auto;
+            background-color: #fffaf2;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        h1 {
+            color: #593d2b;
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            box-sizing: border-box;
+            border: 1px solid #c8b8a6;
+            border-radius: 5px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 12px;
+            background-color: #76513b;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #593d2b;
+        }
+
+        a {
+            color: #76513b;
+        }
+
+        .mensagem {
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #eee4d5;
+            border-radius: 5px;
+        }
+
+        .voltar {
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <h1>Criar conta</h1>
+
+        {% with mensagens = get_flashed_messages() %}
+            {% for mensagem in mensagens %}
+                <p class="mensagem">{{ mensagem }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <p>Cadastre-se para participar da Biblioteca Literária.</p>
+
+        <form method="POST" action="/cadastro">
+
+            <label for="nome">Nome de usuário:</label>
+            <input
+                type="text"
+                id="nome"
+                name="nome"
+                required
+                minlength="3"
+            >
+
+            <label for="email">E-mail:</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                required
+            >
+
+            <label for="senha">Senha:</label>
+            <input
+                type="password"
+                id="senha"
+                name="senha"
+                required
+                minlength="8"
+            >
+
+            <button type="submit">Cadastrar</button>
+
+        </form>
+
+        <p class="voltar">
+            <a href="/">Voltar à biblioteca</a>
+        </p>
+
+    </div>
+</body>
+</html>
