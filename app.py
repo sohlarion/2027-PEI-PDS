@@ -1,6 +1,6 @@
 
-from flask import Flask, render_template, request, redirect, url_for, flash
-from werkzeug.security import generate_password_hash
+from flask import Flask, render_template, request, redirect, url_for, flash, session
+from werkzeug.security import generate_password_hash, check_password_hash
 import sqlite3
 import os
 
@@ -90,7 +90,11 @@ def inicio():
     livros = cursor.fetchall()
     conexao.close()
 
-    return render_template("index.html", livros=livros, busca=busca)
+    return render_template(
+        "index.html",
+        livros=livros,
+        busca=busca
+    )
 
 
 @app.route("/cadastro", methods=["GET", "POST"])
@@ -130,6 +134,44 @@ def cadastro():
         return redirect(url_for("cadastro"))
 
     return render_template("cadastro.html")
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip()
+        senha = request.form.get("senha", "")
+
+        conexao = conectar_banco()
+        cursor = conexao.cursor()
+
+        cursor.execute(
+            "SELECT id, nome, senha FROM usuarios WHERE email = ?",
+            (email,)
+        )
+
+        usuario = cursor.fetchone()
+        conexao.close()
+
+        if usuario and check_password_hash(usuario[2], senha):
+            session.clear()
+            session["usuario_id"] = usuario[0]
+            session["usuario_nome"] = usuario[1]
+
+            flash("Login realizado com sucesso!")
+            return redirect(url_for("inicio"))
+
+        flash("E-mail ou senha incorretos.")
+        return redirect(url_for("login"))
+
+    return render_template("login.html")
+
+
+@app.route("/sair")
+def sair():
+    session.clear()
+    flash("Você saiu da sua conta.")
+    return redirect(url_for("inicio"))
 
 
 if __name__ == "__main__":

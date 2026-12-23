@@ -27,6 +27,11 @@
             color: #593d2b;
         }
 
+        label {
+            display: block;
+            margin-top: 12px;
+        }
+
         input {
             width: 100%;
             padding: 10px;
@@ -58,9 +63,21 @@
             margin-bottom: 25px;
         }
 
-        .limpar {
+        .limpar, a {
             color: #76513b;
-            margin-left: 10px;
+        }
+
+        .mensagem {
+            text-align: center;
+            padding: 10px;
+            background-color: #eee4d5;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+
+        .conta {
+            text-align: right;
+            margin-bottom: 20px;
         }
     </style>
 </head>
@@ -69,34 +86,59 @@
     <div class="container">
 
         <h1>Biblioteca Literária</h1>
+
+        {% with mensagens = get_flashed_messages() %}
+            {% for mensagem in mensagens %}
+                <p class="mensagem">{{ mensagem }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="conta">
+            {% if session.get("usuario_id") %}
+                Olá, {{ session.get("usuario_nome") }}!
+                <a href="/sair">Sair da conta</a>
+            {% else %}
+                <a href="/login">Entrar</a> |
+                <a href="/cadastro">Criar conta</a>
+            {% endif %}
+        </div>
+
         <p>Cadastre, consulte e organize seus livros favoritos.</p>
 
         <h2>Cadastrar livro</h2>
 
         <form method="POST" action="/">
+            <label for="titulo">Título do livro:</label>
             <input
                 type="text"
+                id="titulo"
                 name="titulo"
                 placeholder="Título do livro"
                 required
             >
 
+            <label for="autor">Autor:</label>
             <input
                 type="text"
+                id="autor"
                 name="autor"
                 placeholder="Autor"
                 required
             >
 
+            <label for="genero">Gênero:</label>
             <input
                 type="text"
+                id="genero"
                 name="genero"
                 placeholder="Gênero literário"
                 required
             >
 
+            <label for="ano">Ano de publicação:</label>
             <input
                 type="number"
+                id="ano"
                 name="ano"
                 placeholder="Ano de publicação"
                 min="1"
@@ -111,10 +153,14 @@
         <h2>Livros cadastrados</h2>
 
         <form method="GET" action="/" class="pesquisa">
+            <label for="busca">Pesquisar por título ou autor:</label>
+
             <input
                 type="text"
+                id="busca"
                 name="busca"
-                placeholder="Pesquisar por título ou autor"
+                placeholder="Digite o título ou autor"
+                value="{{ busca }}"
             >
 
             <button type="submit">Pesquisar</button>
@@ -136,4 +182,4 @@
 
     </div>
 </body>
-</html>
+</html>git add .
