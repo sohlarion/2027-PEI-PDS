@@ -1,0 +1,13 @@
+# Arquivos do Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Configurações e segredos
+.env
+*.key
+*.pem
+
+# Arquivos do editor
+.vscode/

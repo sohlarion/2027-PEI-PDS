@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca Literária</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f1ed;
+            color: #333;
+            margin: 0;
+            padding: 30px;
+        }
+
+        main {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        h1, h2 {
+            color: #49372d;
+        }
+
+        form {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        input, button {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            margin: 10px 0;
+        }
+
+        button {
+            background-color: #49372d;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .livro {
+            background: white;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h1>Biblioteca Literária</h1>
+        <p>Cadastre e organize seus livros favoritos.</p>
+
+        <h2>Cadastrar livro</h2>
+
+        <form method="POST">
+            <input type="text" name="titulo"
+                   placeholder="Título do livro" required>
+
+            <input type="text" name="autor"
+                   placeholder="Autor" required>
+
+            <input type="text" name="genero"
+                   placeholder="Gênero literário" required>
+
+            <input type="number" name="ano"
+                   placeholder="Ano de publicação"
+                   min="1" required>
+
+            <button type="submit">Cadastrar livro</button>
+        </form>
+
+        <h2>Livros cadastrados</h2>
+
+        {% for livro in livros %}
+            <div class="livro">
+                <h3>{{ livro[1] }}</h3>
+                <p><strong>Autor:</strong> {{ livro[2] }}</p>
+                <p><strong>Gênero:</strong> {{ livro[3] }}</p>
+                <p><strong>Ano:</strong> {{ livro[4] }}</p>
+            </div>
+        {% else %}
+            <p>Nenhum livro cadastrado ainda.</p>
+        {% endfor %}
+    </main>
+</body>
+</html>
